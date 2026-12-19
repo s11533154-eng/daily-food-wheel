@@ -62,7 +62,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-extrabold text-lg sm:text-2xl tracking-tight text-stone-900">今天吃什麼？</h1>
-            <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full">v1.3</span>
+            <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full">v2.0</span>
           </div>
           <p class="text-[11px] sm:text-xs text-stone-500 hidden sm:block">專治下課互問吃什麼、揪團選擇障礙・商設系第 19 組</p>
         </div>
@@ -96,6 +96,17 @@
 
   <!-- 主內容區塊 Main -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-10 flex flex-col items-center">
+
+    <!-- 雲端同步錯誤橫幅（失敗時顯示，絕不假成功或退回本機） -->
+    <div id="cloudErrorBanner" class="hidden w-full mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs sm:text-sm text-red-800 flex items-center justify-between gap-3 shadow-sm" role="alert">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="flex-shrink-0">⚠️</span>
+        <span id="cloudErrorText" class="leading-relaxed break-words">無法連線至雲端資料庫。</span>
+      </div>
+      <button id="retryCloudBtn" type="button" class="flex-shrink-0 px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition">
+        重試連線
+      </button>
+    </div>
 
     <!-- 分類標籤導覽 (Pill Tabs) -->
     <div class="w-full mb-6 sm:mb-8">
@@ -222,9 +233,12 @@
         <span class="font-medium text-stone-600">第 19 組：陳巧芮、紀語芊、蔡沛恩、鄭家嫈</span>
       </div>
       <div class="flex items-center gap-3">
-        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium text-[11px] border border-emerald-200">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          CRUD 資料即時保存中 (LocalStorage)
+        <button id="syncCloudBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-stone-50 text-stone-600 font-medium text-[11px] border border-stone-200 transition" title="重新從雲端資料庫讀取最新菜單">
+          🔄 重新同步
+        </button>
+        <span id="cloudStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-medium text-[11px] border border-amber-200">
+          <span id="cloudStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+          <span id="cloudStatusText">雲端資料庫連線中…</span>
         </span>
       </div>
     </div>
@@ -300,7 +314,7 @@
           </div>
           <div>
             <h3 class="font-extrabold text-stone-900 text-base">美食資料管理中心</h3>
-            <p class="text-[11px] text-stone-500">新增、修改、刪除各時段菜單 (CRUD)</p>
+            <p class="text-[11px] text-stone-500">雲端共用菜單 CRUD（Neon Postgres 跨裝置同步）</p>
           </div>
         </div>
         <button id="closeCrudModalBtn" class="text-stone-400 hover:text-stone-700 w-8 h-8 rounded-full flex items-center justify-center hover:bg-stone-200 transition">
@@ -310,6 +324,9 @@
 
       <!-- 抽屜內容：新增表單 + 各類別項目清單 -->
       <div class="flex-1 overflow-y-auto p-6 space-y-6">
+
+        <!-- 抽屜內錯誤／成功訊息 -->
+        <div id="crudFeedbackBox" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium border" role="status"></div>
 
         <!-- 新增美食表單區 (Create) -->
         <div class="bg-brand-50/70 border border-brand-200/80 rounded-2xl p-4">
@@ -349,7 +366,7 @@
             <h4 class="text-xs font-bold text-stone-700 uppercase tracking-wider flex items-center gap-1.5">
               <span>📋</span> 清單檢視與編輯 (Read / Update / Delete)
             </h4>
-            <span id="totalItemsCountLabel" class="text-[11px] text-stone-400">總計 48 項美食</span>
+            <span id="totalItemsCountLabel" class="text-[11px] text-stone-400">載入雲端資料中…</span>
           </div>
 
           <!-- 分類切換 Dropdown / Filter -->
@@ -386,7 +403,7 @@
       <div class="flex items-center justify-between border-b border-stone-100 pb-3 mb-4">
         <div class="flex items-center gap-2">
           <span class="text-xl">📜</span>
-          <h3 class="font-extrabold text-stone-900 text-base">最近抽籤紀錄</h3>
+          <h3 class="font-extrabold text-stone-900 text-base">最近抽籤紀錄（本機個人）</h3>
         </div>
         <button id="closeHistoryModalBtn" class="text-stone-400 hover:text-stone-700 w-8 h-8 rounded-full flex items-center justify-center hover:bg-stone-100 transition">
           ✕

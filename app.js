@@ -4,7 +4,7 @@
  * 第 19 組：陳巧芮、紀語芊、蔡沛恩、鄭家嫈
  */
 
-// ==================== 1. 預設資料庫 (Preset Database) ====================
+// ==================== 1. 分類定義（菜單資料統一由雲端資料庫 /api/foods 提供） ====================
 const PRESET_CATEGORIES = [
   { id: 'lunch', name: '🍱 中午下課吃什麼 (午餐)', shortName: '下課午餐', desc: '12點下課別再互問，轉盤一秒決定！' },
   { id: 'dinner', name: '🍲 下班下課犒賞 (晚餐)', shortName: '晚餐犒賞', desc: '整天辛苦了，好好吃頓豐富的' },
@@ -14,70 +14,25 @@ const PRESET_CATEGORIES = [
   { id: 'late_night', name: '🌙 深夜放縱隨選 (宵夜)', shortName: '罪惡宵夜', desc: '深夜放縱，罪惡又快樂' }
 ];
 
-const DEFAULT_FOOD_ITEMS = {
-  breakfast: [
-    { id: 'bf_1', name: '鮪魚玉米蛋餅', icon: '🌯', tags: ['經典酥脆', '平價必點'], active: true },
-    { id: 'bf_2', name: '古早味紫米飯糰', icon: '🍙', tags: ['份量超足', '傳統中式'], active: true },
-    { id: 'bf_3', name: '鐵板黑椒麵加蛋', icon: '🍳', tags: ['熱騰騰', '香辣開胃'], active: true },
-    { id: 'bf_4', name: '美式早午餐大拼盤', icon: '🥞', tags: ['儀式感', '炒蛋培根'], active: true },
-    { id: 'bf_5', name: '招牌起司肉蛋吐司', icon: '🥪', tags: ['濃郁起司', '現烤現做'], active: true },
-    { id: 'bf_6', name: '燒餅夾蔥蛋油條', icon: '🥟', tags: ['外酥內軟', '豆漿絕配'], active: true },
-    { id: 'bf_7', name: '希臘優格燕麥碗', icon: '🫐', tags: ['清爽低卡', '健康少負擔'], active: true },
-    { id: 'bf_8', name: '超商熱壓吐司鮮食', icon: '☕', tags: ['快速便利', '趕時間首選'], active: true }
-  ],
-  lunch: [
-    { id: 'lu_1', name: '酥炸厚切排骨便當', icon: '🍱', tags: ['三菜一蛋', '經典台式'], active: true },
-    { id: 'lu_2', name: '濃郁日式豚骨拉麵', icon: '🍜', tags: ['炙燒叉燒', '濃醇高湯'], active: true },
-    { id: 'lu_3', name: '招牌酥脆鍋貼水餃', icon: '🥟', tags: ['酸辣湯絕配', '飽足感'], active: true },
-    { id: 'lu_4', name: '韓式石鍋拌飯', icon: '🥘', tags: ['香脆鍋巴', '甜辣開胃'], active: true },
-    { id: 'lu_5', name: '奶油白醬培根義大利麵', icon: '🍝', tags: ['奶香濃郁', '義式風情'], active: true },
-    { id: 'lu_6', name: '紅燒半筋半肉牛肉麵', icon: '🥩', tags: ['大塊軟嫩', '湯頭甘甜'], active: true },
-    { id: 'lu_7', name: '星馬海南雞飯', icon: '🍗', tags: ['嫩滑多汁', '香蔥薑醬'], active: true },
-    { id: 'lu_8', name: '舒肥雞胸低卡健康餐盒', icon: '🥗', tags: ['高蛋白', '少油少鹽'], active: true },
-    { id: 'lu_9', name: '經典古早味滷肉飯', icon: '🍚', tags: ['滿滿膠質', '銅板美食'], active: true }
-  ],
-  dinner: [
-    { id: 'di_1', name: '暖心個人小火鍋', icon: '🍲', tags: ['暖胃首選', '菜盤豐富'], active: true },
-    { id: 'di_2', name: '日式居酒屋串燒', icon: '🍢', tags: ['炭火香氣', '下班放鬆'], active: true },
-    { id: 'di_3', name: '熱鬧台式百元熱炒', icon: '🍤', tags: ['鑊氣十足', '白飯殺手'], active: true },
-    { id: 'di_4', name: '重慶道地麻辣燙', icon: '🌶️', tags: ['香麻帶勁', '自選好料'], active: true },
-    { id: 'di_5', name: '韓式洋釀炸雞配披薩', icon: '🍕', tags: ['酥脆多汁', '大口滿足'], active: true },
-    { id: 'di_6', name: '壽喜燒和牛吃到飽', icon: '🥩', tags: ['甜鹹醬汁', '滑順蛋液'], active: true },
-    { id: 'di_7', name: '炙燒厚切鐵板牛排', icon: '🥩', tags: ['滋滋作響', '黑椒蘑菇'], active: true },
-    { id: 'di_8', name: '炙燒焦糖鮭魚丼飯', icon: '🍣', tags: ['油脂豐厚', '入口即化'], active: true },
-    { id: 'di_9', name: '越式鮮牛肉生河粉', icon: '🍜', tags: ['清爽高湯', '九層塔檸檬'], active: true }
-  ],
-  dessert: [
-    { id: 'de_1', name: '黑糖珍珠鮮奶茶', icon: '🧋', tags: ['Q彈嚼勁', '手搖第一'], active: true },
-    { id: 'de_2', name: '古早味綜合豆花粉圓', icon: '🥣', tags: ['滑嫩豆香', '糖水冰涼'], active: true },
-    { id: 'de_3', name: '焦糖肉桂捲佐冰淇淋', icon: '🧁', tags: ['肉桂濃郁', '冷熱交織'], active: true },
-    { id: 'de_4', name: '小山園濃抹茶戚風蛋糕', icon: '🍰', tags: ['微苦回甘', '蓬鬆綿密'], active: true },
-    { id: 'de_5', name: '草莓卡士達法式可麗餅', icon: '🥞', tags: ['酸甜果香', '少女心噴發'], active: true },
-    { id: 'de_6', name: '脆皮爆漿紅豆奶油餅', icon: '🥧', tags: ['現烤香氣', '外脆內餡爆'], active: true },
-    { id: 'de_7', name: '義式手作濃醇霜淇淋', icon: '🍦', tags: ['絲滑細緻', '純濃乳香'], active: true },
-    { id: 'de_8', name: '法式經典蘭姆可麗露', icon: '🍮', tags: ['天使之鈴', '焦香脆殼'], active: true }
-  ],
-  noodles: [
-    { id: 'no_1', name: '私房紅燒半筋半肉牛肉麵', icon: '🍜', tags: ['酸菜必加', '牛骨熬製'], active: true },
-    { id: 'no_2', name: '博多濃醇豚骨叉燒拉麵', icon: '🍜', tags: ['細麵偏硬', '蒜泥滿滿'], active: true },
-    { id: 'no_3', name: '沙茶海鮮鍋燒意麵', icon: '🍲', tags: ['意麵吸汁', '鮮蝦蛤蜊'], active: true },
-    { id: 'no_4', name: '四川椒麻老北京炸醬麵', icon: '🥢', tags: ['黃瓜爽脆', '肉醬香濃'], active: true },
-    { id: 'no_5', name: '胡麻雞絲涼麵加辣', icon: '🥗', tags: ['夏日救星', '香濃芝麻'], active: true },
-    { id: 'no_6', name: '蒜香白酒蛤蜊義大利麵', icon: '🍝', tags: ['鮮味滿溢', '橄欖油清炒'], active: true },
-    { id: 'no_7', name: '讚岐豆皮溫玉烏龍麵', icon: '🍜', tags: ['Q彈有嚼勁', '柴魚清湯'], active: true },
-    { id: 'no_8', name: '重慶麻辣酸辣紅薯粉', icon: '🌶️', tags: ['酸辣爽口', '酥炸黃豆'], active: true }
-  ],
-  late_night: [
-    { id: 'ln_1', name: '特酥鹽酥雞配九層塔', icon: '🍗', tags: ['甜不辣必點', '炸蒜頭'], active: true },
-    { id: 'ln_2', name: '熱騰騰清粥小菜', icon: '🥣', tags: ['暖胃解酒', '肉鬆豆乳'], active: true },
-    { id: 'ln_3', name: '港式XO醬炒公仔麵', icon: '🥡', tags: ['鑊氣四溢', '深夜重口味'], active: true },
-    { id: 'ln_4', name: '炭火炭烤串燒拼盤', icon: '🍢', tags: ['特調醬汁', '七味唐辛子'], active: true },
-    { id: 'ln_5', name: '柴魚高湯日式關東煮', icon: '🍢', tags: ['蘿蔔吸飽湯', '甜辣沾醬'], active: true },
-    { id: 'ln_6', name: '脆皮現炸臭豆腐配泡菜', icon: '🥢', tags: ['外酥內多汁', '蒜蓉醬'], active: true },
-    { id: 'ln_7', name: '辛拉麵加蛋加雙倍起司', icon: '🍜', tags: ['深夜罪惡', '濃郁湯頭'], active: true },
-    { id: 'ln_8', name: '冰豆漿配現蒸小籠湯包', icon: '🥟', tags: ['湯汁噴發', '薑絲黑醋'], active: true }
-  ]
-};
+// API 端點（雲端共用菜單存於 Neon Postgres，僅個人偏好與本機抽籤紀錄使用 localStorage）
+const FOODS_API_URL = '/api/foods';
+
+function createEmptyFoodData() {
+  const empty = {};
+  PRESET_CATEGORIES.forEach((cat) => {
+    empty[cat.id] = [];
+  });
+  return empty;
+}
+
+function escapeHtml(text) {
+  return String(text ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
 
 // 輪盤精選清新柔和配色表
 const WHEEL_PALETTE = [
@@ -90,7 +45,11 @@ const WHEEL_PALETTE = [
 class FoodWheelApp {
   constructor() {
     this.currentCategory = 'lunch';
-    this.foodData = this.loadFoodData();
+    this.foodData = createEmptyFoodData();
+    this.cloudReady = false;
+    this.cloudLoading = true;
+    this.cloudError = '';
+    this.isMutating = false;
     this.history = this.loadHistory();
     this.soundEnabled = localStorage.getItem('food_wheel_sound') !== 'false';
     this.spinSpeed = 'normal'; // fast (3s), normal (5s), slow (8s)
@@ -113,25 +72,131 @@ class FoodWheelApp {
     this.renderWheel();
     this.updateSoundUI();
     this.updateHistoryBadge();
+    this.setCloudStatus('loading', '雲端資料庫連線中…');
+
+    // 從雲端資料庫讀取共用菜單（絕不退回 localStorage 冒充共用成功）
+    this.loadFoodDataFromCloud();
   }
 
-  // 讀取 LocalStorage 資料
-  loadFoodData() {
-    try {
-      const saved = localStorage.getItem('food_wheel_data_v2');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {
-      console.warn('載入暫存資料失敗，使用預設值', e);
+  setCloudStatus(state, text) {
+    if (!this.cloudStatusBadge || !this.cloudStatusDot || !this.cloudStatusText) return;
+    this.cloudStatusText.textContent = text;
+    this.cloudStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-medium text-[11px] border';
+    this.cloudStatusDot.className = 'w-1.5 h-1.5 rounded-full';
+
+    if (state === 'connected') {
+      this.cloudStatusBadge.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+      this.cloudStatusDot.classList.add('bg-emerald-500');
+    } else if (state === 'error') {
+      this.cloudStatusBadge.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+      this.cloudStatusDot.classList.add('bg-red-500');
+    } else {
+      this.cloudStatusBadge.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
+      this.cloudStatusDot.classList.add('bg-amber-500', 'animate-pulse');
     }
-    return JSON.parse(JSON.stringify(DEFAULT_FOOD_ITEMS));
   }
 
-  // 儲存資料至 LocalStorage
-  saveFoodData() {
+  showCloudError(message) {
+    this.cloudError = message;
+    if (this.cloudErrorBanner && this.cloudErrorText) {
+      this.cloudErrorText.textContent = message;
+      this.cloudErrorBanner.classList.remove('hidden');
+    }
+  }
+
+  clearCloudError() {
+    this.cloudError = '';
+    if (this.cloudErrorBanner) {
+      this.cloudErrorBanner.classList.add('hidden');
+    }
+  }
+
+  showCrudFeedback(type, message) {
+    if (!this.crudFeedbackBox) return;
+    this.crudFeedbackBox.textContent = message;
+    this.crudFeedbackBox.className = 'rounded-xl px-3.5 py-2.5 text-xs font-medium border';
+    if (type === 'success') {
+      this.crudFeedbackBox.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+    } else if (type === 'error') {
+      this.crudFeedbackBox.classList.add('bg-red-50', 'text-red-800', 'border-red-200');
+    } else {
+      this.crudFeedbackBox.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
+    }
+  }
+
+  hideCrudFeedback() {
+    if (!this.crudFeedbackBox) return;
+    this.crudFeedbackBox.classList.add('hidden');
+  }
+
+  async requestFoodsApi(url, options = {}) {
+    let response;
     try {
-      localStorage.setItem('food_wheel_data_v2', JSON.stringify(this.foodData));
-    } catch (e) {
-      console.error('儲存至 LocalStorage 失敗', e);
+      response = await fetch(url, {
+        cache: 'no-store',
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        }
+      });
+    } catch {
+      throw new Error('網路或伺服器無法連線，請確認網路狀態後再試一次。');
+    }
+
+    let payload = {};
+    try {
+      payload = await response.json();
+    } catch {
+      // 若為本機 file:// 或非 JSON 回應
+    }
+
+    if (!response.ok) {
+      const serverMsg = payload && payload.error ? payload.error : `雲端 API 回應錯誤（HTTP ${response.status}）。`;
+      throw new Error(serverMsg);
+    }
+    return payload;
+  }
+
+  async loadFoodDataFromCloud({ silent = false } = {}) {
+    this.cloudLoading = true;
+    if (!silent) {
+      this.setCloudStatus('loading', '雲端資料庫同步中…');
+    }
+    try {
+      const data = await this.requestFoodsApi(FOODS_API_URL, { method: 'GET' });
+      if (!data || !data.itemsByCategory || typeof data.itemsByCategory !== 'object') {
+        throw new Error('雲端資料庫回傳格式不正確。');
+      }
+      const nextData = createEmptyFoodData();
+      PRESET_CATEGORIES.forEach((cat) => {
+        nextData[cat.id] = Array.isArray(data.itemsByCategory[cat.id])
+          ? data.itemsByCategory[cat.id]
+          : [];
+      });
+      this.foodData = nextData;
+      this.cloudReady = true;
+      this.clearCloudError();
+      this.setCloudStatus('connected', '雲端資料庫已連線 (Neon)');
+      if (!this.crudModal.classList.contains('pointer-events-none')) {
+        this.renderCrudItems(this.crudCategoryFilter.value || this.currentCategory);
+      }
+    } catch (err) {
+      this.cloudReady = false;
+      const msg = err && err.message ? err.message : '無法讀取雲端菜單資料。';
+      this.setCloudStatus('error', '雲端資料庫連線失敗');
+      this.showCloudError(msg);
+      if (!this.crudModal.classList.contains('pointer-events-none')) {
+        this.showCrudFeedback('error', `⚠️ ${msg}`);
+      }
+    } finally {
+      this.cloudLoading = false;
+      this.renderCategoryNav();
+      this.renderCurrentList();
+      this.renderWheel();
+      if (!this.crudModal.classList.contains('pointer-events-none')) {
+        this.renderCrudItems(this.crudCategoryFilter.value || this.currentCategory);
+      }
     }
   }
 
@@ -254,6 +319,16 @@ class FoodWheelApp {
     this.closeHistoryModalBtn = document.getElementById('closeHistoryModalBtn');
     this.closeHistoryBottomBtn = document.getElementById('closeHistoryBottomBtn');
     this.clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+    // 雲端同步與狀態提示元素
+    this.cloudErrorBanner = document.getElementById('cloudErrorBanner');
+    this.cloudErrorText = document.getElementById('cloudErrorText');
+    this.retryCloudBtn = document.getElementById('retryCloudBtn');
+    this.syncCloudBtn = document.getElementById('syncCloudBtn');
+    this.cloudStatusBadge = document.getElementById('cloudStatusBadge');
+    this.cloudStatusDot = document.getElementById('cloudStatusDot');
+    this.cloudStatusText = document.getElementById('cloudStatusText');
+    this.crudFeedbackBox = document.getElementById('crudFeedbackBox');
   }
 
   bindEvents() {
@@ -300,37 +375,28 @@ class FoodWheelApp {
       this.handleAddFood();
     });
 
-    // 恢復所有預設值
+    // 恢復所有預設值（雲端）
     this.resetAllToDefaultBtn.addEventListener('click', () => {
-      if (confirm('確定要將所有分類的食物菜單重設為原廠精選預設值嗎？自訂新增的項目將會被重設。')) {
-        this.foodData = JSON.parse(JSON.stringify(DEFAULT_FOOD_ITEMS));
-        this.saveFoodData();
-        this.renderCategoryNav();
-        this.renderCurrentList();
-        this.renderCrudItems(this.crudCategoryFilter.value);
-        this.renderWheel();
+      if (confirm('確定要將雲端資料庫內所有分類的食物菜單重設為原廠精選預設值嗎？所有裝置同步會被重設。')) {
+        this.handleResetAll();
       }
     });
 
-    // 當前類別全選/全取消
+    // 當前類別全選/全取消（雲端）
     this.toggleAllBtn.addEventListener('click', () => {
-      const items = this.foodData[this.currentCategory] || [];
-      const anyActive = items.some(i => i.active);
-      items.forEach(i => i.active = !anyActive);
-      this.saveFoodData();
-      this.renderCurrentList();
-      this.renderWheel();
+      this.handleToggleAllInCategory();
     });
 
-    // 重設當前分類預設值
+    // 重設當前分類預設值（雲端）
     this.resetCategoryBtn.addEventListener('click', () => {
-      if (confirm(`確定要將【${this.getCurrentCategoryObj().name}】重設為預設項目嗎？`)) {
-        this.foodData[this.currentCategory] = JSON.parse(JSON.stringify(DEFAULT_FOOD_ITEMS[this.currentCategory] || []));
-        this.saveFoodData();
-        this.renderCurrentList();
-        this.renderWheel();
+      if (confirm(`確定要將雲端【${this.getCurrentCategoryObj().name}】重設為預設項目嗎？`)) {
+        this.handleResetCategory();
       }
     });
+
+    // 手動重新同步雲端
+    this.retryCloudBtn.addEventListener('click', () => this.loadFoodDataFromCloud());
+    this.syncCloudBtn.addEventListener('click', () => this.loadFoodDataFromCloud());
 
     // 中獎彈窗按鈕
     document.getElementById('closeWinnerModalBtn').addEventListener('click', () => this.closeWinnerModal());
@@ -401,7 +467,7 @@ class FoodWheelApp {
         isActive ? 'active' : 'inactive'
       }`;
       btn.innerHTML = `
-        <span>${cat.name}</span>
+        <span>${escapeHtml(cat.name)}</span>
         <span class="text-[10px] px-1.5 py-0.5 rounded-full ${isActive ? 'bg-stone-800 text-stone-200' : 'bg-stone-100 text-stone-500'}">${count}</span>
       `;
       btn.addEventListener('click', () => {
@@ -414,12 +480,14 @@ class FoodWheelApp {
       this.categoryNav.appendChild(btn);
     });
 
-    // 同步更新管理抽屜中的下拉選單
+    // 同步更新管理抽屜中的下拉選單（保留目前選擇的分類，避免新增／編輯後跳回）
+    const prevNewCategory = this.newFoodCategory.value || this.currentCategory;
+    const prevFilterCategory = this.crudCategoryFilter.value || this.currentCategory;
     this.newFoodCategory.innerHTML = '';
     this.crudCategoryFilter.innerHTML = '';
     PRESET_CATEGORIES.forEach(cat => {
-      const opt1 = new Option(cat.name, cat.id, false, cat.id === this.currentCategory);
-      const opt2 = new Option(`📁 ${cat.name}`, cat.id, false, cat.id === this.currentCategory);
+      const opt1 = new Option(cat.name, cat.id, false, cat.id === prevNewCategory);
+      const opt2 = new Option(`📁 ${cat.name}`, cat.id, false, cat.id === prevFilterCategory);
       this.newFoodCategory.add(opt1);
       this.crudCategoryFilter.add(opt2);
     });
@@ -436,6 +504,24 @@ class FoodWheelApp {
 
     this.currentItemsList.innerHTML = '';
 
+    if (this.cloudLoading && !this.cloudReady) {
+      this.currentItemsList.innerHTML = `
+        <div class="py-8 text-center text-stone-400 text-xs">
+          正在從雲端資料庫讀取最新菜單…
+        </div>
+      `;
+      return;
+    }
+
+    if (!this.cloudReady) {
+      this.currentItemsList.innerHTML = `
+        <div class="py-8 text-center text-red-600 text-xs leading-relaxed">
+          ⚠️ 無法載入雲端菜單，請檢查上方錯誤訊息並點「重試連線」。
+        </div>
+      `;
+      return;
+    }
+
     if (allItems.length === 0) {
       this.currentItemsList.innerHTML = `
         <div class="py-8 text-center text-stone-400 text-xs">
@@ -445,17 +531,20 @@ class FoodWheelApp {
       return;
     }
 
-    allItems.forEach((item, index) => {
+    allItems.forEach((item) => {
       const div = document.createElement('div');
       div.className = 'food-item-row flex items-center justify-between py-2 px-2.5 rounded-xl transition cursor-pointer select-none';
-      
+      const safeName = escapeHtml(item.name);
+      const safeIcon = escapeHtml(item.icon || '🍽️');
+      const safeTag = item.tags && item.tags.length ? escapeHtml(item.tags[0]) : '';
+
       div.innerHTML = `
         <div class="flex items-center gap-2.5 min-w-0">
           <input type="checkbox" ${item.active ? 'checked' : ''} class="w-4 h-4 rounded text-brand-500 focus:ring-brand-400 border-stone-300">
-          <span class="text-base">${item.icon || '🍽️'}</span>
+          <span class="text-base">${safeIcon}</span>
           <div class="truncate">
-            <span class="text-xs font-semibold ${item.active ? 'text-stone-800' : 'text-stone-400 line-through'}">${item.name}</span>
-            ${item.tags && item.tags.length ? `<span class="hidden sm:inline-block text-[10px] text-stone-400 ml-1.5 bg-stone-50 px-1.5 py-0.2 rounded border border-stone-100">${item.tags[0]}</span>` : ''}
+            <span class="text-xs font-semibold ${item.active ? 'text-stone-800' : 'text-stone-400 line-through'}">${safeName}</span>
+            ${safeTag ? `<span class="hidden sm:inline-block text-[10px] text-stone-400 ml-1.5 bg-stone-50 px-1.5 py-0.2 rounded border border-stone-100">${safeTag}</span>` : ''}
           </div>
         </div>
         <div class="flex items-center gap-1">
@@ -463,16 +552,12 @@ class FoodWheelApp {
         </div>
       `;
 
-      // 點擊勾選或列切換狀態
+      // 點擊勾選或列切換狀態（寫入雲端資料庫）
       const checkbox = div.querySelector('input[type="checkbox"]');
       div.addEventListener('click', (e) => {
         if (e.target.closest('button[data-action="edit"]')) return;
-        item.active = !item.active;
-        checkbox.checked = item.active;
-        this.saveFoodData();
-        this.renderCategoryNav();
-        this.renderCurrentList();
-        this.renderWheel();
+        e.preventDefault();
+        this.handleToggleItem(item, checkbox);
       });
 
       // 快速編輯
@@ -502,21 +587,26 @@ class FoodWheelApp {
     const count = items.length;
 
     if (count === 0) {
-      // 繪製空轉盤提示
+      // 繪製空轉盤／載入中／錯誤提示
       this.ctx.save();
       this.ctx.beginPath();
       this.ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
-      this.ctx.fillStyle = '#F5F5F4';
+      this.ctx.fillStyle = this.cloudReady || this.cloudLoading ? '#F5F5F4' : '#FEF2F2';
       this.ctx.fill();
-      this.ctx.strokeStyle = '#D6D3D1';
+      this.ctx.strokeStyle = this.cloudReady || this.cloudLoading ? '#D6D3D1' : '#FCA5A5';
       this.ctx.lineWidth = 10;
       this.ctx.stroke();
 
-      this.ctx.fillStyle = '#78716C';
-      this.ctx.font = 'bold 32px "Noto Sans TC", sans-serif';
+      this.ctx.fillStyle = this.cloudReady || this.cloudLoading ? '#78716C' : '#B91C1C';
+      this.ctx.font = 'bold 30px "Noto Sans TC", sans-serif';
       this.ctx.textAlign = 'center';
       this.ctx.textBaseline = 'middle';
-      this.ctx.fillText('請至少勾選一項美食 🍽️', centerX, centerY);
+      const emptyMessage = this.cloudLoading && !this.cloudReady
+        ? '雲端菜單載入中…'
+        : !this.cloudReady
+          ? '雲端資料庫未連線 ⚠️'
+          : '請至少勾選一項美食 🍽️';
+      this.ctx.fillText(emptyMessage, centerX, centerY);
       this.ctx.restore();
       return;
     }
@@ -602,6 +692,10 @@ class FoodWheelApp {
     if (this.isSpinning) return;
 
     const items = this.getActiveItems();
+    if (!this.cloudReady) {
+      alert('目前尚未成功連線至雲端資料庫，請先確認網路或點擊頁尾「重新同步」。');
+      return;
+    }
     if (items.length < 1) {
       alert('請先在清單中勾選至少 1 個想吃的候選項目喔！');
       return;
@@ -760,11 +854,16 @@ class FoodWheelApp {
     this.winnerModal.classList.add('opacity-0', 'pointer-events-none');
   }
 
-  // ==================== 9. CRUD 資料管理中心 (加分重頭戲) ====================
+  // ==================== 9. CRUD 資料管理中心（雲端共用資料庫） ====================
   openCrudDrawer() {
     this.crudModal.classList.remove('opacity-0', 'pointer-events-none');
     this.crudDrawerCard.classList.remove('translate-x-full');
     this.crudCategoryFilter.value = this.currentCategory;
+    if (!this.cloudReady && this.cloudError) {
+      this.showCrudFeedback('error', `⚠️ ${this.cloudError}`);
+    } else {
+      this.hideCrudFeedback();
+    }
     this.renderCrudItems(this.currentCategory);
   }
 
@@ -776,43 +875,125 @@ class FoodWheelApp {
     this.renderWheel();
   }
 
-  handleAddFood() {
+  async runCloudMutation(taskFn, successMessage) {
+    if (this.isMutating) return false;
+    this.isMutating = true;
+    this.setCloudStatus('loading', '同步寫入雲端中…');
+    try {
+      await taskFn();
+      this.cloudReady = true;
+      this.clearCloudError();
+      this.setCloudStatus('connected', '雲端資料庫已連線 (Neon)');
+      if (successMessage) {
+        this.showCrudFeedback('success', `✅ ${successMessage}`);
+      }
+      this.renderCategoryNav();
+      this.renderCurrentList();
+      this.renderWheel();
+      this.renderCrudItems(this.crudCategoryFilter.value || this.currentCategory);
+      return true;
+    } catch (err) {
+      const msg = err && err.message ? err.message : '雲端寫入失敗，未變更任何資料。';
+      this.setCloudStatus('error', '雲端寫入失敗');
+      this.showCloudError(msg);
+      this.showCrudFeedback('error', `⚠️ ${msg}（資料未儲存至本機，請稍後重試）`);
+      this.renderCurrentList();
+      this.renderWheel();
+      return false;
+    } finally {
+      this.isMutating = false;
+    }
+  }
+
+  async handleAddFood() {
     const catId = this.newFoodCategory.value;
     const nameInput = document.getElementById('newFoodName');
     const iconInput = document.getElementById('newFoodIcon');
     const tagsInput = document.getElementById('newFoodTags');
+    const submitBtn = this.addFoodForm.querySelector('button[type="submit"]');
 
     const name = nameInput.value.trim();
     if (!name) return;
 
     const icon = iconInput.value.trim() || '🍽️';
-    const tags = tagsInput.value.trim() 
+    const tags = tagsInput.value.trim()
       ? tagsInput.value.split(/[,，]/).map(t => t.trim()).filter(Boolean)
       : ['自訂美食'];
 
-    const newItem = {
-      id: `custom_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
-      name: name,
-      icon: icon,
-      tags: tags,
-      active: true
-    };
+    if (submitBtn) submitBtn.disabled = true;
+    const ok = await this.runCloudMutation(async () => {
+      const data = await this.requestFoodsApi(FOODS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ categoryId: catId, name, icon, tags })
+      });
+      if (!data.item) throw new Error('伺服器未回傳新增的資料。');
+      if (!this.foodData[catId]) this.foodData[catId] = [];
+      this.foodData[catId].push(data.item);
+      this.crudCategoryFilter.value = catId;
+    }, `已將「${name}」儲存至雲端資料庫！`);
+    if (submitBtn) submitBtn.disabled = false;
 
-    if (!this.foodData[catId]) this.foodData[catId] = [];
-    this.foodData[catId].push(newItem);
-    this.saveFoodData();
+    if (ok) {
+      nameInput.value = '';
+      iconInput.value = '';
+      tagsInput.value = '';
+    }
+  }
 
-    // 清空輸入框
-    nameInput.value = '';
-    iconInput.value = '';
-    tagsInput.value = '';
+  async handleToggleItem(item, checkbox) {
+    const nextActive = !item.active;
+    checkbox.disabled = true;
+    await this.runCloudMutation(async () => {
+      const data = await this.requestFoodsApi(FOODS_API_URL, {
+        method: 'PATCH',
+        body: JSON.stringify({ id: item.id, active: nextActive })
+      });
+      if (!data.item) throw new Error('伺服器未回傳更新後的資料。');
+      item.active = data.item.active;
+    }, null);
+    checkbox.disabled = false;
+    checkbox.checked = item.active;
+  }
 
-    // 重新渲染清單
-    this.crudCategoryFilter.value = catId;
-    this.renderCrudItems(catId);
-    this.renderCategoryNav();
-    this.renderCurrentList();
-    this.renderWheel();
+  async handleToggleAllInCategory() {
+    const items = this.foodData[this.currentCategory] || [];
+    if (items.length === 0) return;
+    const nextActive = !items.some(i => i.active);
+    await this.runCloudMutation(async () => {
+      const data = await this.requestFoodsApi(FOODS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'toggle-category',
+          categoryId: this.currentCategory,
+          active: nextActive
+        })
+      });
+      if (!data.itemsByCategory) throw new Error('伺服器未回傳更新後的分類資料。');
+      this.foodData = data.itemsByCategory;
+    }, nextActive ? '已全選並同步至雲端。' : '已全部取消並同步至雲端。');
+  }
+
+  async handleResetCategory() {
+    const catId = this.currentCategory;
+    await this.runCloudMutation(async () => {
+      const data = await this.requestFoodsApi(FOODS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'reset-category', categoryId: catId })
+      });
+      if (!data.itemsByCategory) throw new Error('伺服器未回傳重設後的資料。');
+      this.foodData = data.itemsByCategory;
+    }, `已將【${this.getCurrentCategoryObj().name}】重設為預設值並同步雲端。`);
+  }
+
+  async handleResetAll() {
+    await this.runCloudMutation(async () => {
+      const data = await this.requestFoodsApi(FOODS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'reset-all' })
+      });
+      if (!data.itemsByCategory) throw new Error('伺服器未回傳重設後的資料。');
+      this.foodData = data.itemsByCategory;
+    }, '已將全部雲端菜單重設為預設值。');
   }
 
   renderCrudItems(catId) {
@@ -822,7 +1003,18 @@ class FoodWheelApp {
     // 計算總數
     let totalCount = 0;
     Object.values(this.foodData).forEach(arr => totalCount += arr.length);
-    this.totalItemsCountLabel.textContent = `此分類 ${items.length} 項 (全站共 ${totalCount} 項)`;
+    this.totalItemsCountLabel.textContent = this.cloudReady
+      ? `此分類 ${items.length} 項 (雲端共 ${totalCount} 項)`
+      : this.cloudLoading ? '載入雲端資料中…' : '雲端未連線';
+
+    if (!this.cloudReady) {
+      this.crudItemsList.innerHTML = `
+        <div class="p-6 text-center text-red-600 text-xs border border-dashed border-red-200 bg-red-50/50 rounded-xl leading-relaxed">
+          ${this.cloudLoading ? '正在連線至雲端資料庫…' : '⚠️ 目前無法讀取雲端資料，請先確認資料庫設定或點擊頁尾「重新同步」。'}
+        </div>
+      `;
+      return;
+    }
 
     if (items.length === 0) {
       this.crudItemsList.innerHTML = `
@@ -833,16 +1025,19 @@ class FoodWheelApp {
       return;
     }
 
-    items.forEach((item, index) => {
+    items.forEach((item) => {
       const card = document.createElement('div');
       card.className = 'bg-white p-3 rounded-xl border border-stone-200/80 shadow-sm flex items-center justify-between gap-3 text-xs';
-      
+      const safeName = escapeHtml(item.name);
+      const safeIcon = escapeHtml(item.icon || '🍽️');
+      const safeTags = escapeHtml((item.tags || []).join(' · '));
+
       card.innerHTML = `
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-          <span class="text-lg flex-shrink-0 cursor-pointer" title="更換圖示" data-action="change-icon">${item.icon || '🍽️'}</span>
+          <span class="text-lg flex-shrink-0 cursor-pointer" title="更換圖示" data-action="change-icon">${safeIcon}</span>
           <div class="min-w-0 flex-1">
-            <div class="font-bold text-stone-900 truncate item-name-display">${item.name}</div>
-            <div class="text-[10px] text-stone-400 truncate">${(item.tags || []).join(' · ')}</div>
+            <div class="font-bold text-stone-900 truncate item-name-display">${safeName}</div>
+            <div class="text-[10px] text-stone-400 truncate">${safeTags}</div>
           </div>
         </div>
         <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -855,44 +1050,50 @@ class FoodWheelApp {
         </div>
       `;
 
-      // 編輯功能 (Update)
-      card.querySelector('button[data-action="edit"]').addEventListener('click', () => {
+      // 編輯功能 (Update - 寫入雲端)
+      card.querySelector('button[data-action="edit"]').addEventListener('click', async () => {
         const newName = prompt('請輸入新的美食名稱：', item.name);
-        if (newName !== null && newName.trim() !== '') {
-          item.name = newName.trim();
-          const newTags = prompt('請輸入標籤（以逗號分隔）：', (item.tags || []).join(', '));
-          if (newTags !== null) {
-            item.tags = newTags.split(/[,，]/).map(t => t.trim()).filter(Boolean);
-          }
-          this.saveFoodData();
-          this.renderCrudItems(catId);
-          this.renderCurrentList();
-          this.renderWheel();
+        if (newName === null || newName.trim() === '') return;
+        const newTagsRaw = prompt('請輸入標籤（以逗號分隔）：', (item.tags || []).join(', '));
+        const body = { id: item.id, name: newName.trim() };
+        if (newTagsRaw !== null) {
+          body.tags = newTagsRaw.split(/[,，]/).map(t => t.trim()).filter(Boolean);
         }
+        await this.runCloudMutation(async () => {
+          const data = await this.requestFoodsApi(FOODS_API_URL, {
+            method: 'PATCH',
+            body: JSON.stringify(body)
+          });
+          if (!data.item) throw new Error('伺服器未回傳更新後的資料。');
+          Object.assign(item, data.item);
+        }, `已更新「${body.name}」並同步至雲端資料庫！`);
       });
 
-      // 刪除功能 (Delete)
-      card.querySelector('button[data-action="delete"]').addEventListener('click', () => {
-        if (confirm(`確定刪除「${item.name}」嗎？`)) {
-          this.foodData[catId].splice(index, 1);
-          this.saveFoodData();
-          this.renderCrudItems(catId);
-          this.renderCategoryNav();
-          this.renderCurrentList();
-          this.renderWheel();
-        }
+      // 刪除功能 (Delete - 從雲端刪除)
+      card.querySelector('button[data-action="delete"]').addEventListener('click', async () => {
+        if (!confirm(`確定要從雲端資料庫刪除「${item.name}」嗎？`)) return;
+        await this.runCloudMutation(async () => {
+          await this.requestFoodsApi(`${FOODS_API_URL}?id=${encodeURIComponent(item.id)}`, {
+            method: 'DELETE'
+          });
+          const list = this.foodData[catId] || [];
+          const idx = list.findIndex(x => x.id === item.id);
+          if (idx !== -1) list.splice(idx, 1);
+        }, `已從雲端刪除「${item.name}」。`);
       });
 
-      // 快速換 Emoji
-      card.querySelector('[data-action="change-icon"]').addEventListener('click', () => {
+      // 快速換 Emoji (Update - 寫入雲端)
+      card.querySelector('[data-action="change-icon"]').addEventListener('click', async () => {
         const newEmoji = prompt('請輸入代表此美食的 Emoji：', item.icon || '🍽️');
-        if (newEmoji !== null && newEmoji.trim() !== '') {
-          item.icon = newEmoji.trim();
-          this.saveFoodData();
-          this.renderCrudItems(catId);
-          this.renderCurrentList();
-          this.renderWheel();
-        }
+        if (newEmoji === null || newEmoji.trim() === '') return;
+        await this.runCloudMutation(async () => {
+          const data = await this.requestFoodsApi(FOODS_API_URL, {
+            method: 'PATCH',
+            body: JSON.stringify({ id: item.id, icon: newEmoji.trim() })
+          });
+          if (!data.item) throw new Error('伺服器未回傳更新後的資料。');
+          Object.assign(item, data.item);
+        }, `已更換「${item.name}」圖示並同步至雲端。`);
       });
 
       this.crudItemsList.appendChild(card);
@@ -931,13 +1132,13 @@ class FoodWheelApp {
       row.className = 'flex items-center justify-between p-2.5 rounded-xl bg-stone-50 border border-stone-100';
       row.innerHTML = `
         <div class="flex items-center gap-2">
-          <span class="text-base">${item.icon}</span>
+          <span class="text-base">${escapeHtml(item.icon)}</span>
           <div>
-            <div class="font-bold text-stone-800">${item.name}</div>
-            <div class="text-[10px] text-stone-400">${item.category}</div>
+            <div class="font-bold text-stone-800">${escapeHtml(item.name)}</div>
+            <div class="text-[10px] text-stone-400">${escapeHtml(item.category)}</div>
           </div>
         </div>
-        <div class="text-[11px] text-stone-400 font-medium">${item.date} ${item.time}</div>
+        <div class="text-[11px] text-stone-400 font-medium">${escapeHtml(item.date)} ${escapeHtml(item.time)}</div>
       `;
       list.appendChild(row);
     });
