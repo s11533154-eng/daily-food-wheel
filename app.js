@@ -100,7 +100,7 @@ class FoodWheelApp {
     this.ctx = this.canvas.getContext('2d');
     this.currentAngle = 0; // 當前轉盤旋轉角度（弧度）
     this.isSpinning = false;
-    this.lastTickedIndex = -1;
+    this.lastTickedBoundary = null;
 
     // 音頻合成器
     this.audioCtx = null;
@@ -553,20 +553,25 @@ class FoodWheelApp {
       this.ctx.textBaseline = 'middle';
       this.ctx.fillStyle = '#FFFFFF';
 
-      // 依扇形數量自適應字體大小
-      const fontSize = count > 12 ? 22 : count > 8 ? 26 : 30;
+      const item = items[i];
+      const nameCharacters = Array.from(item.name || '');
+      const name = nameCharacters.length > 10
+        ? `${nameCharacters.slice(0, 10).join('')}…`
+        : nameCharacters.join('');
+      const label = `${item.icon || '🍽️'} ${name}`;
+      const textRadius = radius - 35;
+      const innerTextRadius = Math.max(130, radius * 0.3);
+      const maxTextWidth = textRadius - innerTextRadius;
+      let fontSize = Math.max(14, 30 - Math.max(0, count - 8) * 1.25);
+
       this.ctx.font = `bold ${fontSize}px "Noto Sans TC", Outfit, sans-serif`;
+      while (fontSize > 12 && this.ctx.measureText(label).width > maxTextWidth) {
+        fontSize -= 1;
+        this.ctx.font = `bold ${fontSize}px "Noto Sans TC", Outfit, sans-serif`;
+      }
       this.ctx.shadowColor = 'rgba(0,0,0,0.35)';
       this.ctx.shadowBlur = 6;
-
-      const item = items[i];
-      const displayText = `${item.icon || '🍽️'} ${item.name}`;
-      
-      // 截斷過長文字以利排版
-      const maxLen = count > 10 ? 8 : 11;
-      const cleanText = displayText.length > maxLen ? displayText.slice(0, maxLen) + '…' : displayText;
-
-      this.ctx.fillText(cleanText, radius - 35, 0);
+      this.ctx.fillText(label, textRadius, 0);
       this.ctx.restore();
     }
 
@@ -642,6 +647,8 @@ class FoodWheelApp {
     const totalRotation = this.currentAngle + minRotations * 2 * Math.PI + deltaAngle;
     const startAngle = this.currentAngle;
     const startTime = performance.now();
+    const pointerAngle = (3 * Math.PI) / 2;
+    this.lastTickedBoundary = Math.floor((startAngle - pointerAngle) / sliceAngle);
 
     // 物理緩動曲線 (Cubic Easing Out)
     const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3.2);
@@ -654,12 +661,10 @@ class FoodWheelApp {
       this.currentAngle = startAngle + (totalRotation - startAngle) * easedProgress;
 
       // 檢查指針劃過扇形，發出喀噠 Tick 音效
-      const relativeAngle = ((3 * Math.PI) / 2 - (this.currentAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-      const currentHoverIndex = Math.floor(relativeAngle / sliceAngle) % count;
-
-      if (currentHoverIndex !== this.lastTickedIndex) {
+      const currentBoundary = Math.floor((this.currentAngle - pointerAngle) / sliceAngle);
+      while (this.lastTickedBoundary < currentBoundary) {
         this.playTickSound();
-        this.lastTickedIndex = currentHoverIndex;
+        this.lastTickedBoundary++;
       }
 
       this.renderWheel();
@@ -739,7 +744,7 @@ class FoodWheelApp {
     });
 
     // 產生 Google 地圖尋找附近美食連結
-    const mapQuery = encodeURIComponent(winner.name);
+    const mapQuery = encodeURIComponent(`${winner.name} near me`);
     const mapUrl = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
     const mapBtn = document.getElementById('winnerMapBtn');
     mapBtn.href = mapUrl;
